@@ -45,5 +45,8 @@ expected_results/
 # vcpkg
 vcpkg/
 
+# litespec: a person's own settings
+.claude/litespec.local.toml
+
 # Results of run_query.py --output
 output/

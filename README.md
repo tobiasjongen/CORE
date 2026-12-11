@@ -16,7 +16,7 @@ This is a C++ reimplementation of the CORE engine, as presented in the paper ["C
 
 - **Test Driven Development**: Developed using unit tests with the Catch2 framework.
 
-- **Conan Package Manager**
+- **vcpkg Package Manager**
 
 ## Quick Start
 
@@ -24,13 +24,14 @@ To get started quickly in your local machine:
 
 ```bash
 # Clone the repository
-git clone https://github.com/CER-CORE/CORE
+git clone https://github.com/CORE-cer/CORE
 
 # Navigate into the directory
 cd CORE
 
-# Compile the project and run third party and unit tests
-./scripts/build_and_test.sh
+# Install the dependencies, then compile the project and run third party and unit tests
+make install
+make test
 
 ```
 You can also use Docker. The image contains the compiled engine and the `pycer` Python bindings, but not the source tree or the example datasets, so mount the repository into the container:
@@ -41,6 +42,10 @@ docker compose build
 
 # Start a terminal in the container with the repository mounted at /work
 docker compose run --rm -v "$PWD":/work core-terminal bash
+
+# Inside the container, CORE is already built and tested: the binaries are in build/Debug and build/Release
+# (for example ./build/Release/tests), and pycer is installed in /CORE/.venv
+./build/Release/tests
 ```
 
 On systems with SELinux (e.g. Fedora), append `:z` to the volume (`"$PWD":/work:z`) if you get permission errors.
@@ -48,12 +53,14 @@ On systems with SELinux (e.g. Fedora), append `:z` to the volume (`"$PWD":/work:
 Following the local steps you will be building the project in Debug mode. There are other build options, which are Release, RelWithDebInfo and MinSizeRel:
 
 ```bash
-./scripts/build_and_test.sh -b Release
+make test BUILD_TYPE=Release
 
-./scripts/build_and_test.sh -b RelWithDebInfo
+make test BUILD_TYPE=RelWithDebInfo
 
-./scripts/build_and_test.sh -b MinSizeRel
+make test BUILD_TYPE=MinSizeRel
 ```
+
+`make help` lists the other targets (formatting, clang-tidy, the Python bindings, the e2e tests).
 
 For more detailed installation and setup instructions, including manual installation steps, please refer to our [Installation Guide](docs/users/INSTALLATION.md).
 
@@ -79,10 +86,10 @@ CORE is used through its Python bindings, `pycer`. In the Docker image they are 
 
 1. **uv**, the Python package manager that builds and runs `pycer`: see https://docs.astral.sh/uv/
 2. **Ninja**, the build tool CMake uses: `sudo apt-get install ninja-build` (Fedora: `sudo dnf install ninja-build`)
-3. **vcpkg and the C++ dependencies**: `./scripts/install_dependencies.sh` clones and bootstraps vcpkg into `vcpkg/` and generates the ANTLR parser files. Without this step the build fails with `Could not find toolchain file: .../vcpkg/scripts/buildsystems/vcpkg.cmake`.
-4. **pycer**: `./scripts/build_pycer.sh` compiles the engine and installs the bindings into `.venv`. The first build takes a while because vcpkg compiles all dependencies from source. Afterwards, run the Python commands below with `.venv/bin/python` (or after `source .venv/bin/activate`). `uv run` also works, but it may rebuild `pycer` first.
+3. **vcpkg and the C++ dependencies**: `make install` (runs `scripts/install_dependencies.sh`) clones and bootstraps vcpkg into `vcpkg/` and generates the ANTLR parser files. Without this step the build fails with `Could not find toolchain file: .../vcpkg/scripts/buildsystems/vcpkg.cmake`.
+4. **pycer**: `make pycer` (runs `scripts/build_pycer.sh`) compiles the engine and installs the bindings into `.venv`. The first build takes a while because vcpkg compiles all dependencies from source. Afterwards, run the Python commands below with `.venv/bin/python` (or after `source .venv/bin/activate`). `uv run` also works, but it may rebuild `pycer` first.
 
-If you move or re-clone the repository, delete `build/` before running `scripts/build.sh` again, because its CMake cache stores the old vcpkg path.
+If you move or re-clone the repository, delete `build/` before building again, because its CMake cache stores the old vcpkg path.
 
 ### Offline
 
